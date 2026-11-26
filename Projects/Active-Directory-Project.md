@@ -88,7 +88,7 @@ Learn the core organizational structure of Active Directory.
 
 ### Status
 
-🟡 In Progress
+✅ Complete
 
 ### Completed Examples
 
