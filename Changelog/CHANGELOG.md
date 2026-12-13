@@ -11,6 +11,48 @@ alter architecture, availability, security, recovery, or service behavior.
 
 ## Historical Changes
 
+## [2026-11] - Administrative Access Redesign
+
+### Changed
+
+Redesigned the homelab administrative workflow around a dedicated jumpbox and explicit trust boundaries.
+
+**Previous design:**
+- Fedora laptop connected directly to the Management VLAN
+- Direct access to infrastructure management interfaces
+- Direct access to self-hosted web applications
+- TrueNAS datasets mounted locally via `/etc/fstab`
+- SSH keys stored on the primary workstation
+- Workstation functioned as both a daily-use device and an administrative endpoint
+
+**Current design:**
+- Primary workstation migrated to Windows and reclassified as an **untrusted endpoint**
+- Windows workstation moved to a dedicated **Untrusted VLAN**
+- Direct administrative access from the workstation removed
+- Direct access to infrastructure and management interfaces removed
+- Direct access to TrueNAS storage removed
+- SSH keys transferred to a dedicated Linux management jumpbox
+- Administrative tasks now require an RDP session to the jumpbox
+- Infrastructure administration is performed from the jumpbox rather than the workstation
+
+### Security Rationale
+
+The goal of this change is to assume that a daily-use workstation may eventually become compromised.
+
+By treating the workstation as untrusted:
+
+- Infrastructure credentials are no longer stored on the endpoint used for web browsing and general computing
+- TrueNAS data is no longer exposed through workstation-mounted network shares
+- Administrative access is constrained to a dedicated management host
+- An attacker who compromises the workstation must first compromise the jumpbox before reaching management resources
+- Management access is centralized and easier to monitor, document, and secure
+
+### Result
+
+The Windows laptop now functions primarily as a thin-client administrative workstation. Its role is limited to initiating RDP connections to the management jumpbox, while all privileged administration occurs from within the management network.
+
+---
+
 ## 2026-09-27 - Migrate TrueNAS to Proxmox Virtual Machine
 
 ### Changed
